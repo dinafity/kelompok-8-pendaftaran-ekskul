@@ -1,8 +1,10 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const db = require('./config/db');
+
 const authRoutes = require('./routes/authRoutes');
+const ekskulRoutes = require('./routes/ekskulRoutes');
+const pendaftaranRoutes = require('./routes/pendaftaranRoutes');
 
 const app = express();
 app.use(cors());
@@ -13,15 +15,8 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
-
-app.get('/api/ekskul', async (req, res) => {
-  try {
-    const [rows] = await db.query('SELECT * FROM ekstrakurikuler');
-    res.json({ status: 'success', data: rows });
-  } catch (error) {
-    res.status(500).json({ status: 'error', message: error.message });
-  }
-});
+app.use('/api/ekskul', ekskulRoutes);
+app.use('/api/pendaftaran', pendaftaranRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
