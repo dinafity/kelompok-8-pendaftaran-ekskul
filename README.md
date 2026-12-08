@@ -5,8 +5,8 @@ Aplikasi web untuk mengelola informasi ekstrakurikuler dan proses pendaftaran si
 ## Anggota Kelompok 8
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
-| *Mauliddina H.L* | *IF0224019* | Backend Developer & Database |
-| *Muhammad Husni Mubarok* | *IF0222048* | Frontend Developer |
+| Mauliddina H.L | IF0224019 | Backend Developer & Database |
+| Muhammad Husni Mubarok | IF0222048 | Frontend Developer |
 
 ## Teknologi yang Digunakan
 * **Backend:** Node.js, Express.js
@@ -18,9 +18,15 @@ Aplikasi web untuk mengelola informasi ekstrakurikuler dan proses pendaftaran si
 ```text
 kelompok-8-pendaftaran-ekskul/
 ├── backend/
-│   ├── config/          # Konfigurasi koneksi database MySQL
-│   ├── middleware/      # Proteksi route menggunakan token JWT
-│   ├── routes/          # Jalur endpoint API (autentikasi, dll.)
-│   ├── index.js         # Entry point server Express.js
-│   └── package.json     # Daftar dependensi backend
+│   ├── config/
+│   │   └── db.js                 # Konfigurasi koneksi pool MySQL
+│   ├── middleware/
+│   │   └── authMiddleware.js     # Proteksi token JWT & hak akses Admin
+│   ├── routes/
+│   │   ├── authRoutes.js         # Endpoint register, login, profil user
+│   │   ├── ekskulRoutes.js       # Endpoint CRUD data ekstrakurikuler
+│   │   └── pendaftaranRoutes.js  # Endpoint pendaftaran siswa & verifikasi admin
+│   ├── database.sql              # Skema tabel database & data awal
+│   ├── index.js                  # Entry point server Express.js
+│   └── package.json              # Daftar dependensi backend
 └── README.md
