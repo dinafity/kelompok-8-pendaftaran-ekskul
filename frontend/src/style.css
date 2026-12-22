@@ -285,4 +285,24 @@ th {
 
 .btn-danger:hover {
   background-color: #dc2626;
+}/* Jarak antar tombol aksi di tabel (Edit/Hapus & Terima/Tolak) */
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.action-buttons .btn-sm {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Lebar dan pembungkusan teks kolom Alasan */
+.col-alasan {
+  min-width: 180px;
+  max-width: 280px;
+  white-space: normal;
+  word-wrap: break-word;
+  line-height: 1.4;
 }
