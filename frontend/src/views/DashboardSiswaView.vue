@@ -4,11 +4,11 @@ import { useRouter } from 'vue-router';
 import { apiFetch } from '../api';
 
 const router = useRouter();
-const token = localStorage.getItem('token');
-const user = JSON.parse(localStorage.getItem('user') || 'null');
+const token = ref(localStorage.getItem('token'));
+const user = ref(JSON.parse(localStorage.getItem('user') || 'null'));
 
-if (!token || !user) {
-  router.push('/login');
+if (!token.value || !user.value) {
+  router.replace('/login');
 }
 
 const pilihanEkskul = ref([]);
@@ -20,7 +20,17 @@ const daftarMessage = ref('');
 function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
-  router.push('/login');
+  localStorage.clear();
+
+  token.value = null;
+  user.value = null;
+  pilihanEkskul.value = [];
+  riwayatList.value = [];
+  ekskulId.value = '';
+  alasan.value = '';
+  daftarMessage.value = '';
+
+  router.replace('/login');
 }
 
 async function loadPilihanEkskul() {
@@ -59,7 +69,7 @@ async function handleDaftar() {
 }
 
 onMounted(() => {
-  if (token && user) {
+  if (token.value && user.value) {
     loadPilihanEkskul();
     loadRiwayat();
   }
