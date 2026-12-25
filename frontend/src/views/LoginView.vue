@@ -9,6 +9,9 @@ const password = ref('');
 const message = ref('');
 
 async function handleLogin() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+
   try {
     const result = await apiFetch('/auth/login', {
       method: 'POST',
@@ -23,9 +26,9 @@ async function handleLogin() {
       localStorage.setItem('user', JSON.stringify(result.user));
 
       if (result.user.role === 'admin') {
-        router.push('/dashboard-admin');
+        router.replace('/dashboard-admin');
       } else {
-        router.push('/dashboard-siswa');
+        router.replace('/dashboard-siswa');
       }
     } else {
       message.value = result.message || 'Login gagal.';

@@ -4,14 +4,14 @@ import { useRouter } from 'vue-router';
 import { apiFetch } from '../api';
 
 const router = useRouter();
-const token = localStorage.getItem('token');
-const user = JSON.parse(localStorage.getItem('user') || 'null');
+const token = ref(localStorage.getItem('token'));
+const user = ref(JSON.parse(localStorage.getItem('user') || 'null'));
 
-if (!token || !user) {
-  router.push('/login');
-} else if (user.role !== 'admin') {
+if (!token.value || !user.value) {
+  router.replace('/login');
+} else if (user.value.role !== 'admin') {
   alert('Akses ditolak! Halaman ini khusus Admin.');
-  router.push('/dashboard-siswa');
+  router.replace('/dashboard-siswa');
 }
 
 const ekskulList = ref([]);
@@ -28,7 +28,16 @@ const ekskulMessage = ref('');
 function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
-  router.push('/login');
+  localStorage.clear();
+
+  token.value = null;
+  user.value = null;
+  ekskulList.value = [];
+  pendaftaranList.value = [];
+  resetForm();
+  ekskulMessage.value = '';
+
+  router.replace('/login');
 }
 
 async function loadEkskulAdmin() {
@@ -110,7 +119,7 @@ async function ubahStatus(id, status) {
 }
 
 onMounted(() => {
-  if (token && user) {
+  if (token.value && user.value && user.value.role === 'admin') {
     loadEkskulAdmin();
     loadPendaftaran();
   }
@@ -190,8 +199,10 @@ onMounted(() => {
               <td>{{ item.pembina || '-' }}</td>
               <td>{{ item.kuota }}</td>
               <td>
-                <button class="btn-sm" @click="mulaiEdit(item)">Edit</button>
-                <button class="btn-sm btn-danger" @click="hapusEkskul(item.id)">Hapus</button>
+                <div class="action-buttons">
+                  <button class="btn-sm" @click="mulaiEdit(item)">Edit</button>
+                  <button class="btn-sm btn-danger" @click="hapusEkskul(item.id)">Hapus</button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -223,17 +234,19 @@ onMounted(() => {
               <td>{{ item.nama_siswa }}</td>
               <td>{{ item.nis }}</td>
               <td>{{ item.nama_ekskul }}</td>
-              <td>{{ item.alasan || '-' }}</td>
+              <td class="col-alasan">{{ item.alasan || '-' }}</td>
               <td>
                 <span :class="['status', item.status]">{{ item.status.toUpperCase() }}</span>
               </td>
               <td>
-                <button class="btn-sm btn-success" @click="ubahStatus(item.id, 'diterima')">
-                  Terima
-                </button>
-                <button class="btn-sm btn-danger" @click="ubahStatus(item.id, 'ditolak')">
-                  Tolak
-                </button>
+                <div class="action-buttons">
+                  <button class="btn-sm btn-success" @click="ubahStatus(item.id, 'diterima')">
+                    Terima
+                  </button>
+                  <button class="btn-sm btn-danger" @click="ubahStatus(item.id, 'ditolak')">
+                    Tolak
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
