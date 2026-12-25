@@ -22,15 +22,21 @@ router.post('/', verifyToken, async (req, res) => {
       [user_id, ekskul_id]
     );
     if (sudahDaftar.length > 0) {
-      return res.status(400).json({ status: 'error', message: 'Kamu sudah terdaftar di ekstrakurikuler ini!' });
+      return res.status(400).json({
+        status: 'error',
+        message: 'Kamu sudah pernah mendaftar di ekstrakurikuler ini!'
+      });
     }
 
     const [diterima] = await db.query(
-      'SELECT COUNT(*) AS total FROM pendaftaran WHERE ekskul_id = ? AND status = "diterima"',
+      "SELECT COUNT(*) AS total FROM pendaftaran WHERE ekskul_id = ? AND status = 'diterima'",
       [ekskul_id]
     );
-    if (diterima[0].total >= ekskul[0].kuota) {
-      return res.status(400).json({ status: 'error', message: 'Maaf, kuota ekstrakurikuler ini sudah penuh!' });
+    if (Number(diterima[0].total) >= Number(ekskul[0].kuota)) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Maaf, kuota ekstrakurikuler ini sudah penuh!'
+      });
     }
 
     const [result] = await db.query(
@@ -50,6 +56,12 @@ router.post('/', verifyToken, async (req, res) => {
       }
     });
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Kamu sudah pernah mendaftar di ekstrakurikuler ini!'
+      });
+    }
     res.status(500).json({ status: 'error', message: error.message });
   }
 });
@@ -73,7 +85,7 @@ router.get('/saya', verifyToken, async (req, res) => {
 router.get('/', verifyToken, isAdmin, async (req, res) => {
   try {
     const [rows] = await db.query(
-      `SELECT p.id, u.nama AS nama_siswa, u.nis, e.nama_ekskul, p.alasan, p.status, p.tanggal_daftar
+      `SELECT p.id, p.ekskul_id, u.nama AS nama_siswa, u.nis, e.nama_ekskul, e.kuota, p.alasan, p.status, p.tanggal_daftar
        FROM pendaftaran p
        JOIN users u ON p.user_id = u.id
        JOIN ekstrakurikuler e ON p.ekskul_id = e.id
@@ -97,10 +109,37 @@ router.put('/:id', verifyToken, isAdmin, async (req, res) => {
   }
 
   try {
-    const [result] = await db.query('UPDATE pendaftaran SET status = ? WHERE id = ?', [status, req.params.id]);
-    if (result.affectedRows === 0) {
+    const [existing] = await db.query(
+      `SELECT p.id, p.ekskul_id, p.status, e.nama_ekskul, e.kuota
+       FROM pendaftaran p
+       JOIN ekstrakurikuler e ON p.ekskul_id = e.id
+       WHERE p.id = ?`,
+      [req.params.id]
+    );
+
+    if (existing.length === 0) {
       return res.status(404).json({ status: 'error', message: 'Data pendaftaran tidak ditemukan!' });
     }
+
+    const current = existing[0];
+
+    if (status === 'diterima' && current.status !== 'diterima') {
+      const [diterima] = await db.query(
+        "SELECT COUNT(*) AS total FROM pendaftaran WHERE ekskul_id = ? AND status = 'diterima'",
+        [current.ekskul_id]
+      );
+      const totalDiterima = Number(diterima[0].total);
+
+      if (totalDiterima >= Number(current.kuota)) {
+        return res.status(400).json({
+          status: 'error',
+          message: `Gagal menerima! Kuota ${current.nama_ekskul} sudah penuh (${totalDiterima}/${current.kuota}).`
+        });
+      }
+    }
+
+    await db.query('UPDATE pendaftaran SET status = ? WHERE id = ?', [status, req.params.id]);
+
     res.json({
       status: 'success',
       message: `Status pendaftaran berhasil diubah menjadi "${status}".`

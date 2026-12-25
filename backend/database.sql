@@ -29,6 +29,7 @@ CREATE TABLE pendaftaran (
   tanggal_daftar TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (ekskul_id) REFERENCES ekstrakurikuler(id) ON DELETE CASCADE
+  UNIQUE KEY unique_user_ekskul (user_id, ekskul_id)
 );
 
 INSERT INTO ekstrakurikuler (nama_ekskul, deskripsi, jadwal, kuota, pembina) VALUES

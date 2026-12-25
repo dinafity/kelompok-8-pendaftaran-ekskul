@@ -7,7 +7,23 @@ const ekskulRoutes = require('./routes/ekskulRoutes');
 const pendaftaranRoutes = require('./routes/pendaftaranRoutes');
 
 const app = express();
-app.use(cors());
+
+const allowedOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin.replace(/\/$/, ''))) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} tidak diizinkan oleh CORS`));
+    }
+  })
+);
+
 app.use(express.json());
 
 app.get('/', (req, res) => {
@@ -19,6 +35,6 @@ app.use('/api/ekskul', ekskulRoutes);
 app.use('/api/pendaftaran', pendaftaranRoutes);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server berjalan di port ${PORT}`);
 });
