@@ -12,7 +12,7 @@ Aplikasi web untuk mengelola informasi ekstrakurikuler dan proses pendaftaran si
 * **Backend:** Node.js, Express.js
 * **Database:** MySQL (Laragon)
 * **Autentikasi:** JSON Web Token (JWT) & Bcrypt
-* **Frontend:** Vue.js *(dalam pengembangan)*
+* **Frontend:** Vue.js 
 
 ## Struktur Proyek
 ```text
